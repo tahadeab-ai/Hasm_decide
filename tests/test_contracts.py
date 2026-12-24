@@ -46,9 +46,10 @@ def _sample_case(**overrides) -> dict:
 
 
 def test_valid_decision_case_preserves_arabic_digits() -> None:
-    case = DecisionCase(**_sample_case())
+    case = DecisionCase(**_sample_case(tags=["arabic_digits", "opt_2"]))
     assert "٢٠٢٦" in case.state.raw_text
     assert "2026" in case.state.normalized_text
+    assert case.tags == ["arabic_digits", "opt_2"]
 
 
 def test_extra_fields_forbidden() -> None:

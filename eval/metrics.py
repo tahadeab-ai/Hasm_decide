@@ -133,14 +133,18 @@ def risk_coverage(
     gold_ids: Sequence[str],
     pred_ids: Sequence[str],
     abstained_flags: Sequence[bool],
-) -> dict[str, float]:
-    """Return coverage rate, selective accuracy, and selective risk on non-abstained items."""
+) -> dict[str, float | None]:
+    """Return coverage rate, selective accuracy, and selective risk on non-abstained items.
+
+    When coverage == 0.0 (zero non-abstained predictions), selective_accuracy and
+    selective_risk are undefined and returned as None.
+    """
     n = len(gold_ids)
     if n == 0:
         return {
             "coverage": 0.0,
-            "selective_accuracy": 0.0,
-            "selective_risk": 1.0,
+            "selective_accuracy": None,
+            "selective_risk": None,
         }
     if not (len(pred_ids) == n == len(abstained_flags)):
         raise ValueError("Inputs must have the same length")
@@ -154,8 +158,8 @@ def risk_coverage(
     if not kept:
         return {
             "coverage": 0.0,
-            "selective_accuracy": 0.0,
-            "selective_risk": 1.0,
+            "selective_accuracy": None,
+            "selective_risk": None,
         }
     sel_acc = sum(1 for g, p in kept if g == p) / len(kept)
     return {
@@ -225,8 +229,55 @@ def paired_bootstrap_ci(
     return {"point": point, "low": low, "high": high}
 
 
+def paired_bootstrap_diff_ci(
+    cases: Sequence[Any],
+    preds_a: Sequence[Any],
+    preds_b: Sequence[Any],
+    metric_fn: Callable[[Sequence[Any], Sequence[Any]], float],
+    *,
+    n_resamples: int = 1000,
+    seed: int = 42,
+    alpha: float = 0.05,
+) -> dict[str, float]:
+    """Compute cluster-resampled paired bootstrap 95% CI on (metric(A) - metric(B)).
+
+    Clusters are formed by ``case.group_id`` (or ``case["group_id"]`` for dicts).
+    """
+    n = len(cases)
+    if n == 0:
+        return {"point": 0.0, "low": 0.0, "high": 0.0}
+    if not (len(preds_a) == n == len(preds_b)):
+        raise ValueError("cases, preds_a, and preds_b must have the same length")
+
+    point = float(metric_fn(cases, preds_a) - metric_fn(cases, preds_b))
+
+    groups: dict[str, list[int]] = defaultdict(list)
+    for idx, case in enumerate(cases):
+        gid = case["group_id"] if isinstance(case, dict) else getattr(case, "group_id")
+        groups[str(gid)].append(idx)
+
+    unique_groups = sorted(groups.keys())
+    num_groups = len(unique_groups)
+    rng = np.random.default_rng(seed)
+
+    diffs = np.empty(n_resamples, dtype=np.float64)
+    for b in range(n_resamples):
+        chosen = rng.integers(0, num_groups, size=num_groups)
+        resampled_idx: list[int] = []
+        for g_idx in chosen:
+            resampled_idx.extend(groups[unique_groups[int(g_idx)]])
+        c_sub = [cases[i] for i in resampled_idx]
+        a_sub = [preds_a[i] for i in resampled_idx]
+        b_sub = [preds_b[i] for i in resampled_idx]
+        diffs[b] = metric_fn(c_sub, a_sub) - metric_fn(c_sub, b_sub)
+
+    low = float(np.percentile(diffs, 100.0 * (alpha / 2.0)))
+    high = float(np.percentile(diffs, 100.0 * (1.0 - alpha / 2.0)))
+    return {"point": point, "low": low, "high": high}
+
+
 def compute_slice_metrics(records: Sequence[dict[str, Any]]) -> dict[str, Any]:
-    """Compute the full Phase 0 metric suite for a slice of prediction records."""
+    """Compute the full Phase 0/v0.1 metric suite for a slice of prediction records."""
     n = len(records)
     if n == 0:
         return {
@@ -236,7 +287,7 @@ def compute_slice_metrics(records: Sequence[dict[str, Any]]) -> dict[str, Any]:
             "nll": 0.0,
             "brier_score": 0.0,
             "ece": 0.0,
-            "risk_coverage": {"coverage": 0.0, "selective_accuracy": 0.0, "selective_risk": 1.0},
+            "risk_coverage": {"coverage": 0.0, "selective_accuracy": None, "selective_risk": None},
             "false_acceptance_rate": 0.0,
             "out_of_schema_rate": 0.0,
         }

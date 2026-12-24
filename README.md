@@ -10,9 +10,9 @@ It enforces a strict architectural separation between:
 
 | Pack | Hugging Face Repo | Formats | Status |
 | --- | --- | --- | --- |
-| `core` | `taha201201/hasm-decide-core` | `pytorch`, `onnx-fp32`, `onnx-int8` | `phase-0-skeleton` |
-| `doc` | `taha201201/hasm-decide-doc` | `onnx-fp32`, `onnx-int8`, `ncnn` | `planned-v0.4` |
-| `vision` | `taha201201/hasm-decide-vision` | `ncnn-fp16`, `onnx-fp32` | `planned-v0.4` |
+| `core` | `tahadhiab/hasm-decide-core` | `pytorch`, `onnx-fp32`, `onnx-int8` | `phase-0-skeleton` |
+| `doc` | `tahadhiab/hasm-decide-doc` | `onnx-fp32`, `onnx-int8`, `ncnn` | `planned-v0.4` |
+| `vision` | `tahadhiab/hasm-decide-vision` | `ncnn-fp16`, `onnx-fp32` | `planned-v0.4` |
 | `cloud` | `null` (verify per backend) | `clef-2-flash-9b`, `nemotron-3.5-decision-8b` | `planned-v0.4` |
 
 See [`registry/model_registry.json`](registry/model_registry.json) for full pack metadata.

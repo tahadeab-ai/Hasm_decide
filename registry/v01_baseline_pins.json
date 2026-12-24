@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0.0",
+  "verified_at_utc": "2026-12-24T19:05:30+00:00",
+  "pins": [
+    {
+      "alias": "qarar",
+      "repo_id": "nomeda-lab/qarar",
+      "repo_type": "model",
+      "revision": "5b0e02ebd611f8935f878a3d7795d49ef116002a",
+      "license": "apache-2.0",
+      "gated": false,
+      "private": false,
+      "status": "verified",
+      "base_encoder": "silma-ai/silma-embedding-matryoshka-v0.1",
+      "inference_notes": "pip install qarar; from qarar import load; m = load('nomeda-lab/qarar'); m.predict(state=str, questions={qid: {'type': 'choice'|'noul'|'score', 'instructions': str, 'criteria': dict|list}}). Supports self-contained safetensors + temperatures.json + thresholds.json."
+    },
+    {
+      "alias": "laya_multilingual",
+      "repo_id": "convaiinnovations/laya-multilingual",
+      "repo_type": "model",
+      "revision": "d271d5625fc09acfb6e28398584275fdbec9134f",
+      "license": "apache-2.0",
+      "gated": false,
+      "private": false,
+      "status": "verified",
+      "base_encoder": "mmBERT-base (322M)",
+      "inference_notes": "Explicitly load convaiinnovations/laya-multilingual (bypasses auto language-detection router). Usage from README: import laya; agent = laya.load('convaiinnovations/laya-multilingual'); agent.predict(state, questions, max_len=...). Supports up to 8192 tokens."
+    },
+    {
+      "alias": "oddadmix_laya_arabic",
+      "repo_id": "oddadmix/laya-arabic",
+      "repo_type": "model",
+      "revision": "7384800a1b6ff108cb9b5ecb44b7d1e3fcb27ba9",
+      "license": "apache-2.0",
+      "gated": false,
+      "private": false,
+      "status": "verified",
+      "base_encoder": "convaiinnovations/laya",
+      "inference_notes": "snapshot_download('oddadmix/laya-arabic', revision='7384800a1b6ff108cb9b5ecb44b7d1e3fcb27ba9'); sys.path.insert(0, path); from rl_agent_api import RLAgent; agent = RLAgent(path); agent.system_one(state, questions). Returns answers[qid]['probabilities'] / ['choice'] / ['noul']."
+    },
+    {
+      "alias": "arabic_decision_benchmark",
+      "repo_id": "nomeda-lab/arabic-decision-benchmark",
+      "repo_type": "dataset",
+      "revision": "7a574838ee8705d7d8fe9309ed480a0ba41196dd",
+      "license": "other",
+      "gated": false,
+      "private": false,
+      "status": "verified_read_only_test",
+      "dataset_sha256": "4b6d6fee642db5ff6c18d83d8bfb5c8a866a892d684abf5efb5ba93fbcb958f8",
+      "inference_notes": "Frozen READ-ONLY test set (5,635 rows / 22 tasks: 3,474 native Arabic + 2,161 translated Open-Jev). File: arabic_decision_benchmark.jsonl (or .parquet). Report native Arabic and Open-Jev slices separately. License is 'other' — never mix into Apache-2.0 training data."
+    }
+  ]
+}

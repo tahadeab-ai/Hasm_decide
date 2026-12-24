@@ -27,3 +27,5 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
+testpaths = ["tests"]
+norecursedirs = ["artifacts", ".git", ".venv"]

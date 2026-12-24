@@ -188,6 +188,13 @@
       "default": false,
       "title": "Is Ood",
       "type": "boolean"
+    },
+    "tags": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Tags",
+      "type": "array"
     }
   },
   "required": [

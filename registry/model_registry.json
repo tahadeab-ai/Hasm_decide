@@ -4,7 +4,7 @@
   "packs": {
     "core": {
       "name": "core",
-      "hf_repo": "taha201201/hasm-decide-core",
+      "hf_repo": "tahadhiab/hasm-decide-core",
       "license": "Apache-2.0",
       "standalone": true,
       "formats": [
@@ -22,7 +22,7 @@
     },
     "doc": {
       "name": "doc",
-      "hf_repo": "taha201201/hasm-decide-doc",
+      "hf_repo": "tahadhiab/hasm-decide-doc",
       "license": "Apache-2.0",
       "standalone": true,
       "formats": [
@@ -38,7 +38,7 @@
     },
     "vision": {
       "name": "vision",
-      "hf_repo": "taha201201/hasm-decide-vision",
+      "hf_repo": "tahadhiab/hasm-decide-vision",
       "license": "Apache-2.0",
       "standalone": true,
       "formats": [

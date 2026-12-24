@@ -115,6 +115,7 @@ class DecisionCase(BaseModel):
     candidates: list[CandidateOption]
     gold_id: Optional[str] = None
     is_ood: bool = False
+    tags: list[str] = Field(default_factory=list)
 
     @field_validator("candidates")
     @classmethod

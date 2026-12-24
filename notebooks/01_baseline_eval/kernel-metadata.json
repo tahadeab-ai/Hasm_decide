@@ -1,0 +1,11 @@
+{
+  "id": "tahadhiab/hasm-decide-01-baseline-eval",
+  "title": "Hasm Decide 01 Baseline Eval",
+  "code_file": "01_baseline_eval.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_tpu": "false",
+  "enable_internet": "true"
+}

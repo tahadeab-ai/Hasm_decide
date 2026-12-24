@@ -78,6 +78,7 @@ def run_evaluation(
                 "dialect": case.dialect,
                 "domain": case.domain,
                 "is_ood": case.is_ood,
+                "tags": list(case.tags),
                 "gold_id": case.gold_id,
                 "selected_id": response.selected_id,
                 "abstained": response.abstained,
@@ -120,6 +121,27 @@ def run_evaluation(
         if domain in by_domain_buckets
     }
 
+    tracked_tags = (
+        "negation",
+        "minimal_pair",
+        "arabic_digits",
+        "unseen_option",
+        "permuted_options",
+        "opt_2",
+        "opt_5",
+        "opt_10",
+    )
+    by_tag_buckets: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for rec in records:
+        for tag in rec.get("tags", ()):
+            by_tag_buckets[tag].append(rec)
+
+    by_tag = {
+        tag: compute_slice_metrics(by_tag_buckets[tag])
+        for tag in tracked_tags
+        if tag in by_tag_buckets
+    }
+
     pre_p50, pre_p95 = _percentile_summary(pre_times)
     inf_p50, inf_p95 = _percentile_summary(inf_times)
 
@@ -127,6 +149,7 @@ def run_evaluation(
         "overall": overall,
         "by_dialect": by_dialect,
         "by_domain": by_domain,
+        "by_tag": by_tag,
         "timing_ms": {
             "preprocess_p50": round(pre_p50, 4),
             "preprocess_p95": round(pre_p95, 4),

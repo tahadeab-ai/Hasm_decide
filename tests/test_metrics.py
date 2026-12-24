@@ -12,6 +12,7 @@ from eval.metrics import (
     macro_f1,
     nll,
     paired_bootstrap_ci,
+    paired_bootstrap_diff_ci,
     risk_coverage,
 )
 
@@ -71,3 +72,29 @@ def test_paired_bootstrap_ci_is_deterministic() -> None:
     )
     assert ci1 == ci2
     assert ci1["low"] <= ci1["point"] <= ci1["high"]
+
+
+def test_risk_coverage_zero_coverage_returns_none() -> None:
+    rc = risk_coverage(["a", "b"], ["REVIEW", "REVIEW"], [True, True])
+    assert rc["coverage"] == 0.0
+    assert rc["selective_accuracy"] is None
+    assert rc["selective_risk"] is None
+
+
+def test_paired_bootstrap_diff_ci_detects_better_model() -> None:
+    cases = [
+        {"group_id": "g1", "gold_id": "a"},
+        {"group_id": "g1", "gold_id": "b"},
+        {"group_id": "g2", "gold_id": "a"},
+        {"group_id": "g3", "gold_id": "b"},
+    ]
+    preds_a = ["a", "b", "a", "b"]  # 1.0 accuracy
+    preds_b = ["b", "a", "b", "a"]  # 0.0 accuracy
+
+    def _acc(c_list, p_list) -> float:
+        return accuracy([c["gold_id"] for c in c_list], p_list)
+
+    diff_ci = paired_bootstrap_diff_ci(cases, preds_a, preds_b, _acc, n_resamples=200, seed=42)
+    assert diff_ci["point"] == pytest.approx(1.0)
+    assert diff_ci["low"] == pytest.approx(1.0)
+    assert diff_ci["high"] == pytest.approx(1.0)
