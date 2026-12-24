@@ -1,0 +1,46 @@
+{
+  "native_arabic": {
+    "total_raw": 3474,
+    "parsed_cases": 926,
+    "models": {
+      "hasm_rule_baseline": {
+        "n": 926,
+        "accuracy": 0.0
+      },
+      "qarar": {
+        "n": 926,
+        "accuracy": 0.0
+      },
+      "laya_multilingual": {
+        "n": 926,
+        "accuracy": 0.5086
+      },
+      "oddadmix_laya_arabic": {
+        "n": 926,
+        "accuracy": 0.5551
+      }
+    }
+  },
+  "openjev_translated": {
+    "total_raw": 2161,
+    "parsed_cases": 1385,
+    "models": {
+      "hasm_rule_baseline": {
+        "n": 1385,
+        "accuracy": 0.0296
+      },
+      "qarar": {
+        "n": 1385,
+        "accuracy": 0.0
+      },
+      "laya_multilingual": {
+        "n": 1385,
+        "accuracy": 0.4895
+      },
+      "oddadmix_laya_arabic": {
+        "n": 1385,
+        "accuracy": 0.4137
+      }
+    }
+  }
+}
