@@ -1,0 +1,208 @@
+{
+  "$defs": {
+    "CandidateOption": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "risk_tier": {
+          "$ref": "#/$defs/RiskTier",
+          "default": 0
+        }
+      },
+      "required": [
+        "id",
+        "label"
+      ],
+      "title": "CandidateOption",
+      "type": "object"
+    },
+    "Modalities": {
+      "additionalProperties": false,
+      "properties": {
+        "document": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Document"
+        },
+        "vision_detections": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Vision Detections",
+          "type": "array"
+        },
+        "ui_tree": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ui Tree"
+        }
+      },
+      "title": "Modalities",
+      "type": "object"
+    },
+    "RiskTier": {
+      "enum": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "title": "RiskTier",
+      "type": "integer"
+    },
+    "SplitType": {
+      "enum": [
+        "train",
+        "dev",
+        "calibration",
+        "test"
+      ],
+      "title": "SplitType",
+      "type": "string"
+    },
+    "StatePayload": {
+      "additionalProperties": false,
+      "properties": {
+        "state_version": {
+          "title": "State Version",
+          "type": "string"
+        },
+        "raw_text": {
+          "title": "Raw Text",
+          "type": "string"
+        },
+        "normalized_text": {
+          "title": "Normalized Text",
+          "type": "string"
+        },
+        "modalities": {
+          "$ref": "#/$defs/Modalities"
+        }
+      },
+      "required": [
+        "state_version",
+        "raw_text",
+        "normalized_text"
+      ],
+      "title": "StatePayload",
+      "type": "object"
+    },
+    "TaskType": {
+      "enum": [
+        "choice",
+        "noul",
+        "score"
+      ],
+      "title": "TaskType",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "case_id": {
+      "title": "Case Id",
+      "type": "string"
+    },
+    "group_id": {
+      "title": "Group Id",
+      "type": "string"
+    },
+    "split": {
+      "$ref": "#/$defs/SplitType"
+    },
+    "domain": {
+      "title": "Domain",
+      "type": "string"
+    },
+    "language": {
+      "title": "Language",
+      "type": "string"
+    },
+    "dialect": {
+      "title": "Dialect",
+      "type": "string"
+    },
+    "source": {
+      "title": "Source",
+      "type": "string"
+    },
+    "license": {
+      "title": "License",
+      "type": "string"
+    },
+    "task_type": {
+      "$ref": "#/$defs/TaskType",
+      "default": "choice"
+    },
+    "state": {
+      "$ref": "#/$defs/StatePayload"
+    },
+    "criterion": {
+      "title": "Criterion",
+      "type": "string"
+    },
+    "candidates": {
+      "items": {
+        "$ref": "#/$defs/CandidateOption"
+      },
+      "title": "Candidates",
+      "type": "array"
+    },
+    "gold_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Gold Id"
+    },
+    "is_ood": {
+      "default": false,
+      "title": "Is Ood",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "case_id",
+    "group_id",
+    "split",
+    "domain",
+    "language",
+    "dialect",
+    "source",
+    "license",
+    "state",
+    "criterion",
+    "candidates"
+  ],
+  "title": "DecisionCase",
+  "type": "object"
+}

@@ -1,0 +1,67 @@
+{
+  "registry_version": "1.0.0",
+  "project": "Hasm_decide",
+  "packs": {
+    "core": {
+      "name": "core",
+      "hf_repo": "taha201201/hasm-decide-core",
+      "license": "Apache-2.0",
+      "standalone": true,
+      "formats": [
+        "pytorch",
+        "onnx-fp32",
+        "onnx-int8"
+      ],
+      "required_files": [
+        "model.onnx",
+        "tokenizer.json",
+        "calibration.json",
+        "manifest.json"
+      ],
+      "status": "phase-0-skeleton"
+    },
+    "doc": {
+      "name": "doc",
+      "hf_repo": "taha201201/hasm-decide-doc",
+      "license": "Apache-2.0",
+      "standalone": true,
+      "formats": [
+        "onnx-fp32",
+        "onnx-int8",
+        "ncnn"
+      ],
+      "required_files": [
+        "model.onnx",
+        "manifest.json"
+      ],
+      "status": "planned-v0.4"
+    },
+    "vision": {
+      "name": "vision",
+      "hf_repo": "taha201201/hasm-decide-vision",
+      "license": "Apache-2.0",
+      "standalone": true,
+      "formats": [
+        "ncnn-fp16",
+        "onnx-fp32"
+      ],
+      "required_files": [
+        "model.onnx",
+        "manifest.json"
+      ],
+      "status": "planned-v0.4"
+    },
+    "cloud": {
+      "name": "cloud",
+      "hf_repo": null,
+      "license": "verify-per-backend",
+      "standalone": true,
+      "formats": [],
+      "backends": [
+        "clef-2-flash-9b",
+        "nemotron-3.5-decision-8b"
+      ],
+      "status": "planned-v0.4"
+    }
+  }
+}

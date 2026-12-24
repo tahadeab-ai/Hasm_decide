@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Secrets & credentials
+.env
+.env.*
+kaggle.json
+*.pem
+*.key
+
+# Testing & caches
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Generated artifacts
+artifacts/
+
+# OS / Editor
+.DS_Store
+Thumbs.db

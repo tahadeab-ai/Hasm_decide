@@ -1,0 +1,94 @@
+{
+  "$defs": {
+    "PermissionVerdict": {
+      "enum": [
+        "ALLOW_READ_ONLY",
+        "ALLOW_DRY_RUN_ONLY",
+        "REQUIRE_EXPLICIT_APPROVAL",
+        "BLOCK_DESTRUCTIVE",
+        "ABSTAIN_REVIEW"
+      ],
+      "title": "PermissionVerdict",
+      "type": "string"
+    },
+    "TimingMs": {
+      "additionalProperties": false,
+      "properties": {
+        "preprocess": {
+          "title": "Preprocess",
+          "type": "number"
+        },
+        "inference": {
+          "title": "Inference",
+          "type": "number"
+        }
+      },
+      "required": [
+        "preprocess",
+        "inference"
+      ],
+      "title": "TimingMs",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "case_id": {
+      "title": "Case Id",
+      "type": "string"
+    },
+    "state_version": {
+      "title": "State Version",
+      "type": "string"
+    },
+    "selected_id": {
+      "title": "Selected Id",
+      "type": "string"
+    },
+    "abstained": {
+      "title": "Abstained",
+      "type": "boolean"
+    },
+    "abstain_reason": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Abstain Reason"
+    },
+    "probabilities": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "title": "Probabilities",
+      "type": "object"
+    },
+    "permission_verdict": {
+      "$ref": "#/$defs/PermissionVerdict"
+    },
+    "pack_used": {
+      "title": "Pack Used",
+      "type": "string"
+    },
+    "timing_ms": {
+      "$ref": "#/$defs/TimingMs"
+    }
+  },
+  "required": [
+    "case_id",
+    "state_version",
+    "selected_id",
+    "abstained",
+    "probabilities",
+    "permission_verdict",
+    "pack_used",
+    "timing_ms"
+  ],
+  "title": "DecisionResponse",
+  "type": "object"
+}

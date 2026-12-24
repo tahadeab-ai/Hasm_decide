@@ -1,0 +1,124 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "timestamp_utc": {
+      "title": "Timestamp Utc",
+      "type": "string"
+    },
+    "git_sha": {
+      "title": "Git Sha",
+      "type": "string"
+    },
+    "git_dirty": {
+      "title": "Git Dirty",
+      "type": "boolean"
+    },
+    "pack_name": {
+      "title": "Pack Name",
+      "type": "string"
+    },
+    "hf_repo": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Hf Repo"
+    },
+    "hf_revision": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Hf Revision"
+    },
+    "dataset_path": {
+      "title": "Dataset Path",
+      "type": "string"
+    },
+    "dataset_sha256": {
+      "title": "Dataset Sha256",
+      "type": "string"
+    },
+    "split": {
+      "title": "Split",
+      "type": "string"
+    },
+    "num_cases": {
+      "title": "Num Cases",
+      "type": "integer"
+    },
+    "python_version": {
+      "title": "Python Version",
+      "type": "string"
+    },
+    "packages": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Packages",
+      "type": "object"
+    },
+    "hardware": {
+      "title": "Hardware",
+      "type": "string"
+    },
+    "precision": {
+      "title": "Precision",
+      "type": "string"
+    },
+    "seed": {
+      "title": "Seed",
+      "type": "integer"
+    },
+    "calibration": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "title": "Calibration",
+      "type": "object"
+    },
+    "metrics_file": {
+      "title": "Metrics File",
+      "type": "string"
+    }
+  },
+  "required": [
+    "run_id",
+    "timestamp_utc",
+    "git_sha",
+    "git_dirty",
+    "pack_name",
+    "dataset_path",
+    "dataset_sha256",
+    "split",
+    "num_cases",
+    "python_version",
+    "packages",
+    "hardware",
+    "precision",
+    "seed",
+    "calibration",
+    "metrics_file"
+  ],
+  "title": "RunManifest",
+  "type": "object"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "tahadhiab/hasm-decide-00-dryrun",
+  "title": "Hasm Decide 00 Dryrun",
+  "code_file": "00_kaggle_dryrun.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": "true",
+  "enable_gpu": "false",
+  "enable_tpu": "false",
+  "enable_internet": "true"
+}

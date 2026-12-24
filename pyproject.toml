@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hasm_decide"
+version = "0.0.1"
+description = "Modular Arabic-first, multimodal, calibrated decision system with strict separation between semantic judgment and execution permissions."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.10"
+dependencies = [
+    "pydantic>=2.6,<3.0",
+    "numpy>=1.24",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+core = ["onnxruntime>=1.17"]
+hf = ["huggingface_hub>=0.23"]
+
+[project.scripts]
+hasm-decide = "hasm_decide.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
