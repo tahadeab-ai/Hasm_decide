@@ -69,3 +69,36 @@ def test_fit_calibration_params_roundtrip(tmp_path: Path) -> None:
     loaded = CalibrationConfig.load(save_path)
     assert loaded.target_max_far == 0.05
     assert loaded.temperature > 0.0
+
+
+def test_fit_calibration_preserves_high_in_domain_coverage() -> None:
+    cal_logits = [
+        {"a": 3.5, "b": -1.0, "c": -1.0, "REVIEW": -2.5},
+        {"a": -1.0, "b": 3.5, "c": -1.0, "REVIEW": -2.5},
+        {"a": -1.0, "b": -1.0, "c": 3.5, "REVIEW": -2.5},
+        {"a": 0.1, "b": 0.1, "c": 0.1, "REVIEW": 2.8},
+        {"a": 0.0, "b": 0.2, "c": 0.0, "REVIEW": 2.6},
+    ]
+    cal_cases = [
+        {"gold_id": "a", "is_ood": False, "domain": "doc_triage"},
+        {"gold_id": "b", "is_ood": False, "domain": "msa"},
+        {"gold_id": "c", "is_ood": False, "domain": "mcp_routing"},
+        {"gold_id": "REVIEW", "is_ood": True, "domain": "ood_abstention"},
+        {"gold_id": "REVIEW", "is_ood": True, "domain": "ood_abstention"},
+    ]
+    cfg = fit_calibration_params(
+        cal_logits, cal_cases, target_max_far=0.05, min_in_domain_coverage=0.80
+    )
+    from hasm_decide.policy.calibration import apply_temperature_scaling
+
+    kept = 0
+    fa = 0
+    for lg, c in zip(cal_logits, cal_cases):
+        p = apply_temperature_scaling(lg, temperature=cfg.temperature_for_k(len(lg)))
+        sel, abst, _ = apply_k_aware_abstention(p, cfg)
+        if not c["is_ood"] and not abst:
+            kept += 1
+        if c["is_ood"] and not abst and sel not in {"REVIEW", "NO_MATCH"}:
+            fa += 1
+    assert kept == 3  # 100% in-domain coverage preserved
+    assert fa == 0    # 0% FAR on separable OOD logits

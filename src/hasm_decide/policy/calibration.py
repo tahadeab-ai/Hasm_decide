@@ -220,8 +220,15 @@ def fit_calibration_params(
     cal_cases: Sequence[Any],
     *,
     target_max_far: float = 0.05,
+    min_in_domain_coverage: float = 0.80,
 ) -> CalibrationConfig:
-    """Fit K-aware temperature and abstention thresholds strictly on calibration split."""
+    """Fit K-aware temperature and balanced abstention thresholds on calibration split.
+
+    Temperatures minimize NLL on in-domain cases plus OOD cases whose gold label
+    is explicitly present in candidates. Threshold search prioritizes
+    ``FAR <= target_max_far`` while protecting in-domain accuracy, coverage, and
+    worst-domain accuracy drop.
+    """
     if len(cal_logits_list) != len(cal_cases):
         raise ValueError("cal_logits_list and cal_cases must have the same length")
 
@@ -231,17 +238,28 @@ def fit_calibration_params(
     is_ood_flags = [
         bool(c["is_ood"] if isinstance(c, dict) else c.is_ood) for c in cal_cases
     ]
+    domains = [
+        str(c.get("domain", "default") if isinstance(c, dict) else getattr(c, "domain", "default"))
+        for c in cal_cases
+    ]
 
-    global_temp = _fit_single_temperature(cal_logits_list, gold_ids)
+    # Temperature fitting: in-domain + explicit OOD candidates only
+    temp_logits: list[dict[str, float]] = []
+    temp_golds: list[str] = []
+    for lg, g, is_ood in zip(cal_logits_list, gold_ids, is_ood_flags):
+        if (not is_ood) or (g in lg):
+            temp_logits.append(lg)
+            temp_golds.append(g)
+
+    global_temp = _fit_single_temperature(temp_logits or cal_logits_list, temp_golds or gold_ids)
     temp_by_bucket: dict[str, float] = {}
     for bucket in ("k_2", "k_3_5", "k_6_plus"):
-        b_logits = [lg for lg in cal_logits_list if k_bucket(len(lg)) == bucket]
-        b_golds = [g for lg, g in zip(cal_logits_list, gold_ids) if k_bucket(len(lg)) == bucket]
+        b_logits = [lg for lg in temp_logits if k_bucket(len(lg)) == bucket]
+        b_golds = [g for lg, g in zip(temp_logits, temp_golds) if k_bucket(len(lg)) == bucket]
         temp_by_bucket[bucket] = (
             _fit_single_temperature(b_logits, b_golds) if len(b_logits) >= 8 else global_temp
         )
 
-    # Precompute scaled probabilities for fast threshold search.
     scaled_probs: list[dict[str, float]] = [
         apply_temperature_scaling(lg, temperature=temp_by_bucket[k_bucket(len(lg))])
         for lg in cal_logits_list
@@ -250,23 +268,31 @@ def fit_calibration_params(
     ood_indices = [i for i, flag in enumerate(is_ood_flags) if flag]
     id_indices = [i for i, flag in enumerate(is_ood_flags) if not flag]
 
-    best_cfg = CalibrationConfig(
-        temperature=global_temp,
-        temp_by_k_bucket=temp_by_bucket,
-        target_max_far=target_max_far,
-    )
-    best_score = (-1, -1.0, -1.0)  # (meets_far_constraint, selective_acc_x_cov, coverage)
+    # Baseline un-abstained in-domain per-domain accuracy (to measure worst-domain drop)
+    dom_indices: dict[str, list[int]] = {}
+    for i in id_indices:
+        dom_indices.setdefault(domains[i], []).append(i)
+    base_dom_acc: dict[str, float] = {}
+    for d, idxs in dom_indices.items():
+        base_dom_acc[d] = sum(
+            1 for i in idxs if max(scaled_probs[i].items(), key=lambda x: x[1])[0] == gold_ids[i]
+        ) / len(idxs)
 
-    thresh_scales = (0.40, 0.50, 0.60, 0.70, 0.80, 0.85, 0.90)
+    best_feasible_cfg: CalibrationConfig | None = None
+    best_feasible_score = (-1e9,)
+    best_fallback_cfg: CalibrationConfig | None = None
+    best_fallback_score = (-1e9, -1e9)  # (-far, balanced_obj)
+
+    thresh_scales = (0.35, 0.45, 0.55, 0.65, 0.75, 0.85)
     margin_vals = (0.0, 0.05, 0.10, 0.15)
-    entropy_vals = (0.95, 0.85, 0.75, 0.65)
-    ood_vals = (0.10, 0.15, 0.20, 0.30, 0.40)
+    entropy_vals = (0.98, 0.90, 0.82, 0.74)
+    ood_vals = (0.08, 0.12, 0.18, 0.25, 0.35)
 
     for base_th in thresh_scales:
         th_map = {
-            "k_2": round(min(0.98, max(0.51, base_th + 0.08)), 4),
-            "k_3_5": round(min(0.95, max(0.30, base_th)), 4),
-            "k_6_plus": round(min(0.92, max(0.20, base_th - 0.10)), 4),
+            "k_2": round(min(0.98, max(0.50, base_th + 0.08)), 4),
+            "k_3_5": round(min(0.95, max(0.28, base_th)), 4),
+            "k_6_plus": round(min(0.90, max(0.18, base_th - 0.10)), 4),
         }
         for mg in margin_vals:
             mg_map = {"k_2": mg, "k_3_5": round(mg * 0.8, 4), "k_6_plus": round(mg * 0.6, 4)}
@@ -290,18 +316,47 @@ def fit_calibration_params(
 
                     id_kept = 0
                     id_correct = 0
+                    dom_correct: dict[str, int] = {d: 0 for d in dom_indices}
                     for i in id_indices:
                         sel, abst, _ = apply_k_aware_abstention(scaled_probs[i], cand_cfg)
                         if not abst:
                             id_kept += 1
                             if sel == gold_ids[i]:
                                 id_correct += 1
-                    cov = (id_kept / len(id_indices)) if id_indices else 0.0
-                    sel_acc = (id_correct / id_kept) if id_kept else 0.0
-                    meets = 1 if far <= target_max_far else 0
-                    score = (meets, round(sel_acc * cov, 6), round(cov, 6))
-                    if score > best_score:
-                        best_score = score
-                        best_cfg = cand_cfg
+                                dom_correct[domains[i]] += 1
+                        elif sel == gold_ids[i]:
+                            dom_correct[domains[i]] += 1
 
-    return best_cfg
+                    id_cov = (id_kept / len(id_indices)) if id_indices else 0.0
+                    id_acc = (id_correct / len(id_indices)) if id_indices else 0.0
+                    worst_drop = 0.0
+                    for d, idxs in dom_indices.items():
+                        d_acc = dom_correct[d] / len(idxs)
+                        worst_drop = max(worst_drop, base_dom_acc[d] - d_acc)
+
+                    balanced = id_acc + 0.5 * id_cov - 0.5 * worst_drop
+
+                    if far <= target_max_far and id_cov >= min_in_domain_coverage:
+                        if (balanced,) > best_feasible_score:
+                            best_feasible_score = (balanced,)
+                            best_feasible_cfg = cand_cfg
+                    elif far <= target_max_far and best_feasible_cfg is None:
+                        if (balanced,) > best_feasible_score:
+                            best_feasible_score = (balanced,)
+                            best_feasible_cfg = cand_cfg
+
+                    if id_cov >= 0.70:
+                        fb_key = (-round(far, 6), round(balanced, 6))
+                        if fb_key > best_fallback_score:
+                            best_fallback_score = fb_key
+                            best_fallback_cfg = cand_cfg
+
+    if best_feasible_cfg is not None:
+        return best_feasible_cfg
+    if best_fallback_cfg is not None:
+        return best_fallback_cfg
+    return CalibrationConfig(
+        temperature=global_temp,
+        temp_by_k_bucket=temp_by_bucket,
+        target_max_far=target_max_far,
+    )
