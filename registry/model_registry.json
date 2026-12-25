@@ -1,5 +1,5 @@
 {
-  "registry_version": "1.0.0",
+  "registry_version": "1.1.0",
   "project": "Hasm_decide",
   "packs": {
     "core": {
@@ -8,17 +8,33 @@
       "license": "Apache-2.0",
       "standalone": true,
       "formats": [
-        "pytorch",
-        "onnx-fp32",
-        "onnx-int8"
+        "onnx-int8",
+        "pytorch-head"
       ],
       "required_files": [
-        "model.onnx",
-        "tokenizer.json",
+        "model_int8.onnx",
         "calibration.json",
+        "pack_config.json",
         "manifest.json"
       ],
-      "status": "phase-0-skeleton"
+      "status": "v0.3-export"
+    },
+    "mobile": {
+      "name": "mobile",
+      "hf_repo": "tahadhiab/hasm-decide-mobile",
+      "license": "Apache-2.0",
+      "standalone": true,
+      "formats": [
+        "onnx-int8",
+        "pytorch-head"
+      ],
+      "required_files": [
+        "model_int8.onnx",
+        "calibration.json",
+        "pack_config.json",
+        "manifest.json"
+      ],
+      "status": "v0.3-export"
     },
     "doc": {
       "name": "doc",

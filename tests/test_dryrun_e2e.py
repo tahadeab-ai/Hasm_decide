@@ -17,8 +17,9 @@ SAMPLE_PATH = ROOT / "data" / "sample_dryrun.jsonl"
 
 def test_registry_loads_required_packs() -> None:
     reg = load_registry(ROOT / "registry" / "model_registry.json")
-    assert set(reg.packs.keys()) == {"core", "doc", "vision", "cloud"}
+    assert set(reg.packs.keys()) == {"core", "mobile", "doc", "vision", "cloud"}
     assert reg.packs["core"].hf_repo == "tahadhiab/hasm-decide-core"
+    assert reg.packs["mobile"].hf_repo == "tahadhiab/hasm-decide-mobile"
     assert reg.packs["cloud"].hf_repo is None
 
 

@@ -1,0 +1,11 @@
+{
+  "id": "tahadhiab/hasm-decide-03-onnx-export",
+  "title": "Hasm Decide 03 ONNX Export",
+  "code_file": "03_onnx_export.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_tpu": "false",
+  "enable_internet": "true"
+}
