@@ -105,6 +105,48 @@ def _cmd_dryrun(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_serve(args: argparse.Namespace) -> int:
+    try:
+        import uvicorn
+    except ImportError as exc:
+        print(
+            "Server dependencies not installed. Install with: pip install -e '.[server]'",
+            file=sys.stderr,
+        )
+        raise SystemExit(1) from exc
+
+    from hasm_decide.server.api import create_app
+
+    app = create_app(pack_name=args.pack)
+    uvicorn.run(app, host=args.host, port=args.port)
+    return 0
+
+
+def _cmd_gate_check(args: argparse.Namespace) -> int:
+    from hasm_decide.integrations.silent_exec_gate import check_silent_exec_gate
+    from hasm_decide.packs.rule_baseline import decide as rule_decide
+
+    payload = json.loads(Path(args.input).read_text(encoding="utf-8-sig"))
+    case = DecisionCase.model_validate(payload)
+    resp = rule_decide(case)
+    expected_sv = args.expected_state_version or case.state.state_version
+    gate = check_silent_exec_gate(
+        selected_id=resp.selected_id,
+        abstained=resp.abstained,
+        candidates=case.candidates,
+        expected_state_version=expected_sv,
+        actual_state_version=case.state.state_version,
+    )
+    output = {
+        "case_id": case.case_id,
+        "selected_id": resp.selected_id,
+        "abstained": resp.abstained,
+        "gate": gate.model_dump(mode="json"),
+    }
+    print(json.dumps(output, indent=2, ensure_ascii=False))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="hasm-decide",
@@ -151,6 +193,27 @@ def build_parser() -> argparse.ArgumentParser:
     p_dry.add_argument("--abstain-threshold", type=float, default=0.60)
     p_dry.add_argument("--seed", type=int, default=42)
     p_dry.set_defaults(func=_cmd_dryrun)
+
+    p_srv = subparsers.add_parser(
+        "serve",
+        help="Start local FastAPI inference server.",
+    )
+    p_srv.add_argument("--host", default="127.0.0.1")
+    p_srv.add_argument("--port", type=int, default=8765)
+    p_srv.add_argument("--pack", default="rule-baseline")
+    p_srv.set_defaults(func=_cmd_serve)
+
+    p_gate = subparsers.add_parser(
+        "gate-check",
+        help="Run decision + silent-exec pre-execution gate check on a JSON case file.",
+    )
+    p_gate.add_argument("--input", required=True, help="Path to JSON DecisionCase file.")
+    p_gate.add_argument(
+        "--expected-state-version",
+        default=None,
+        help="Optional expected state_version to test stale-state blocking.",
+    )
+    p_gate.set_defaults(func=_cmd_gate_check)
 
     return parser
 

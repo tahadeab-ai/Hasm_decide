@@ -18,6 +18,8 @@ dependencies = [
 dev = ["pytest>=8.0"]
 core = ["onnxruntime>=1.17"]
 hf = ["huggingface_hub>=0.23"]
+server = ["fastapi>=0.111", "uvicorn>=0.30"]
+mcp = ["mcp>=1.0"]
 
 [project.scripts]
 hasm-decide = "hasm_decide.cli:main"
