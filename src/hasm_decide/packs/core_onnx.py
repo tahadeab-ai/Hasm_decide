@@ -20,6 +20,32 @@ from hasm_decide.policy.safety_gate import evaluate_permission
 MAX_CANDIDATES = 32
 MAX_TEXT_CHARS = 8192
 
+ORT_TYPE_TO_NP_DTYPE: dict[str, Any] = {
+    "tensor(bool)": np.bool_,
+    "tensor(int64)": np.int64,
+    "tensor(int32)": np.int32,
+    "tensor(int16)": np.int16,
+    "tensor(int8)": np.int8,
+    "tensor(uint8)": np.uint8,
+    "tensor(float)": np.float32,
+    "tensor(float16)": np.float16,
+    "tensor(double)": np.float64,
+}
+
+
+def cast_feed_for_session(session: Any, feed: dict[str, np.ndarray]) -> dict[str, np.ndarray]:
+    """Cast input arrays to the exact NumPy dtype expected by an ORT InferenceSession."""
+    out: dict[str, np.ndarray] = {}
+    for inp in session.get_inputs():
+        if inp.name not in feed:
+            continue
+        arr = np.asarray(feed[inp.name])
+        expected = ORT_TYPE_TO_NP_DTYPE.get(inp.type)
+        if expected is not None and arr.dtype != expected:
+            arr = arr.astype(expected)
+        out[inp.name] = arr
+    return out
+
 
 class OnnxDecisionPack:
     """Standalone ONNX Runtime CPU decision pack loaded purely from a local directory.
@@ -195,8 +221,8 @@ class OnnxDecisionPack:
             feed = self._prepare_laya_inputs(case)
         else:
             feed = self._prepare_silma_inputs(case)
-        # Keep only tensors expected by the ONNX graph
-        feed = {k: v for k, v in feed.items() if k in self.input_names}
+        # Keep and cast only tensors expected by the ONNX graph
+        feed = cast_feed_for_session(self.session, feed)
         t_pre_end = time.perf_counter()
 
         t_inf_start = time.perf_counter()

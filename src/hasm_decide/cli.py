@@ -163,6 +163,17 @@ def _cmd_gate_check(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_studio(args: argparse.Namespace) -> int:
+    from hasm_decide.server.studio_app import launch_studio
+
+    try:
+        launch_studio(mobile_dir=args.mobile_dir, core_dir=args.core_dir, port=args.port)
+    except RuntimeError as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
+    return 0
+
+
 def _cmd_pull(args: argparse.Namespace) -> int:
     from huggingface_hub import snapshot_download
 
@@ -383,6 +394,15 @@ def build_parser() -> argparse.ArgumentParser:
     p_bench.add_argument("--output-dir", required=True)
     p_bench.add_argument("--onnx-file", default="model_int8.onnx")
     p_bench.set_defaults(func=_cmd_bench)
+
+    p_studio = subparsers.add_parser(
+        "studio",
+        help="Launch local 3-tab Gradio Studio UI.",
+    )
+    p_studio.add_argument("--mobile-dir", default=None)
+    p_studio.add_argument("--core-dir", default=None)
+    p_studio.add_argument("--port", type=int, default=7860)
+    p_studio.set_defaults(func=_cmd_studio)
 
     return parser
 

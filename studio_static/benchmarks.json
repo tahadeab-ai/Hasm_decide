@@ -1,0 +1,27 @@
+{
+  "packs": [
+    {
+      "name": "hasm-decide-mobile (137M)",
+      "description": "Standalone lightweight Arabic/Yemeni decision pack built on SILMA + LoRA.",
+      "hf_repo": "tahadhiab/hasm-decide-mobile",
+      "format": "pending-v0.3.1",
+      "size_mb": "pending",
+      "cpu_p50_ms": "pending"
+    },
+    {
+      "name": "hasm-decide-core (322M)",
+      "description": "Standalone high-accuracy Arabic/Yemeni decision pack built on Laya-Arabic + LoRA.",
+      "hf_repo": "tahadhiab/hasm-decide-core",
+      "format": "pending-v0.3.1",
+      "size_mb": "pending",
+      "cpu_p50_ms": "pending"
+    }
+  ],
+  "rows": [
+    {"label": "v0.1 hasm_rule_baseline", "acc": "0.5300", "macro_f1": "0.5912", "ece": "0.2029", "far": "0.0000", "msa": "0.5500", "yemeni": "0.4286", "format": "rules"},
+    {"label": "v0.1 laya_multilingual ZS", "acc": "0.7433", "macro_f1": "0.7735", "ece": "0.1347", "far": "0.2833", "msa": "0.6750", "yemeni": "0.7810", "format": "PyTorch FP32"},
+    {"label": "v0.1 oddadmix_laya_arabic ZS", "acc": "0.8100", "macro_f1": "0.8732", "ece": "0.0723", "far": "0.5167", "msa": "0.8167", "yemeni": "0.7524", "format": "PyTorch FP32"},
+    {"label": "v0.2.1 silma_100m head_only+cal", "acc": "0.8267", "macro_f1": "0.8354", "ece": "0.0619", "far": "0.0000", "msa": "0.8500", "yemeni": "0.8286", "format": "PyTorch FP32"},
+    {"label": "v0.2.1 laya head_only+cal (s102)", "acc": "0.9333", "macro_f1": "0.9132", "ece": "0.0769", "far": "0.0833", "msa": "0.9583", "yemeni": "0.8762", "format": "PyTorch FP32"}
+  ]
+}

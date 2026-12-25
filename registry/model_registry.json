@@ -8,16 +8,16 @@
       "license": "Apache-2.0",
       "standalone": true,
       "formats": [
+        "onnx-fp16",
         "onnx-int8",
         "pytorch-head"
       ],
       "required_files": [
-        "model_int8.onnx",
         "calibration.json",
         "pack_config.json",
         "manifest.json"
       ],
-      "status": "v0.3-export"
+      "status": "v0.3.1"
     },
     "mobile": {
       "name": "mobile",
@@ -25,16 +25,16 @@
       "license": "Apache-2.0",
       "standalone": true,
       "formats": [
+        "onnx-fp16",
         "onnx-int8",
         "pytorch-head"
       ],
       "required_files": [
-        "model_int8.onnx",
         "calibration.json",
         "pack_config.json",
         "manifest.json"
       ],
-      "status": "v0.3-export"
+      "status": "v0.3.1"
     },
     "doc": {
       "name": "doc",

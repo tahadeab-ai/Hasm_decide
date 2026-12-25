@@ -97,3 +97,29 @@ def test_adb_check_runs_cleanly() -> None:
     devices, raw = check_adb_devices()
     assert isinstance(devices, list)
     assert isinstance(raw, str)
+
+
+def test_cast_feed_for_session_handles_bool_marker_mask() -> None:
+    from hasm_decide.packs.core_onnx import cast_feed_for_session
+
+    class _FakeInput:
+        def __init__(self, name: str, typ: str) -> None:
+            self.name = name
+            self.type = typ
+
+    class _FakeSession:
+        def get_inputs(self):
+            return [
+                _FakeInput("input_ids", "tensor(int64)"),
+                _FakeInput("marker_mask", "tensor(bool)"),
+            ]
+
+    feed = {
+        "input_ids": np.array([[1, 2, 3]], dtype=np.int64),
+        "marker_mask": np.array([[1, 1]], dtype=np.int64),
+        "unused": np.array([99], dtype=np.int64),
+    }
+    casted = cast_feed_for_session(_FakeSession(), feed)
+    assert set(casted.keys()) == {"input_ids", "marker_mask"}
+    assert casted["input_ids"].dtype == np.int64
+    assert casted["marker_mask"].dtype == np.bool_

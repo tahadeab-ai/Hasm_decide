@@ -1,0 +1,14 @@
+{
+  "id": "tahadhiab/hasm-decide-03b-onnx-closure",
+  "title": "Hasm Decide 03b ONNX Closure",
+  "code_file": "03b_onnx_closure.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_tpu": "false",
+  "enable_internet": "true",
+  "dataset_sources": [
+    "tahadhiab/hf-token-secret"
+  ]
+}
