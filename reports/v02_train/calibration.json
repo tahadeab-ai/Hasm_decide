@@ -1,0 +1,23 @@
+{
+  "version": "2.0.0",
+  "temperature": 1.5492,
+  "temp_by_k_bucket": {
+    "k_2": 1.0313,
+    "k_3_5": 1.6898,
+    "k_6_plus": 1.4754
+  },
+  "threshold_by_k_bucket": {
+    "k_2": 0.51,
+    "k_3_5": 0.4,
+    "k_6_plus": 0.3
+  },
+  "min_margin_by_k_bucket": {
+    "k_2": 0.0,
+    "k_3_5": 0.0,
+    "k_6_plus": 0.0
+  },
+  "max_norm_entropy": 0.75,
+  "ood_candidate_threshold": 0.1,
+  "target_max_far": 0.05,
+  "fallback_id": "REVIEW"
+}

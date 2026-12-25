@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "run-7448c966816e",
+  "timestamp_utc": "2026-12-25T06:55:16.353089+00:00",
+  "git_sha": "4b7abdf8e4c0db6bac45c99ba73a2bfae830cd62",
+  "git_dirty": false,
+  "pack_name": "oddadmix_laya_arabic_zs_cal",
+  "hf_repo": "oddadmix/laya-arabic",
+  "hf_revision": "7384800a1b6ff108cb9b5ecb44b7d1e3fcb27ba9",
+  "dataset_path": "data/hasm_eval_ar_v01.jsonl",
+  "dataset_sha256": "b77d3952cab00d8161a9130304e3e7433cc07e3f7212cfe9d83f54440f0e7bfe",
+  "split": "test",
+  "num_cases": 300,
+  "python_version": "3.13.16",
+  "packages": {
+    "pydantic": "2.14.1",
+    "numpy": "2.1.3",
+    "pytest": "8.4.2"
+  },
+  "hardware": "Tesla T4 (14.56GB)",
+  "precision": "fp16-amp",
+  "seed": 42,
+  "calibration": {
+    "temperature": 1.5492,
+    "target_max_far": 0.05
+  },
+  "metrics_file": "metrics.json"
+}
