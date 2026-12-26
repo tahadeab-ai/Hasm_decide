@@ -1,5 +1,9 @@
 # Hasm_decide
 
+![Status: Active Development (Pre-release)](https://img.shields.io/badge/Status-Active%20Development%20(Pre--release)-orange)
+
+> **Status:** Active Development (Pre-release)
+
 **Hasm_decide** is a modular, Arabic-first, multimodal, calibrated decision system licensed under **Apache-2.0**.
 
 It enforces a strict architectural separation between:
